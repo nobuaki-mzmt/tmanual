@@ -10,8 +10,8 @@ GUI collects parameters for analysis and run either
 import FreeSimpleGUI as sg
 import os
 
-from tmanual import measurement
-from tmanual import postanalysis
+from tmanual.measurement import measurement
+from tmanual.postanalysis import postanalysis
 
 def gui():
     sg.theme('Dark')

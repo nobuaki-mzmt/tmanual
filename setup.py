@@ -6,11 +6,13 @@ def load_requires_from_file(filepath):
 
 setup(
     name='tmanual',
-    version='0.1',
+    version='2.0.0a1',
     description='tool to assist in measuring length development of structures',
     author='Nobuaki Mizumoto',
     author_email="nobuaki.mzmt@gmail.com",
     license='BSD-3',
     packages=find_packages(),
-    install_requires=load_requires_from_file("requirements.txt")
+    python_requires='>=3.10',
+    install_requires=[requirement for requirement in load_requires_from_file("requirements-v2.txt")
+                      if requirement and not requirement.startswith('#')]
 )

@@ -4,7 +4,6 @@ Obtain length of Primary, Secondary, Tertiary, ..., tunnels
 """
 
 import os
-import pickle
 import cv2
 import copy
 import numpy as np
@@ -15,6 +14,7 @@ import csv
 import math
 from tqdm import tqdm
 from tmanual.image  import tunnel_draw, outlined_text, object_drawing, image_format, ImgData
+from tmanual.storage import DOCUMENT_NAME, load_output_document, to_legacy
 
 
 def postanalysis(in_dir, out_dir, scale_object_len, contact_threshold, network_out,
@@ -45,21 +45,12 @@ def postanalysis(in_dir, out_dir, scale_object_len, contact_threshold, network_o
         return nt_distance, nearest_ab_point
 
     # Data read
-    if os.path.exists(out_dir + os.sep + "res.pickle"):
-        with open(out_dir + os.sep +'res.pickle', mode='rb') as f:
-            tmanual_output = pickle.load(f)
-
-            # --- todo this part will be removed future
-            # Removing node object from old version tmanual res.pickle
-            if len(tmanual_output[2][0]) > 7:
-                for ii in range(len(tmanual_output[0])):
-                    tmanual_output[2][ii].pop(5)
-            with open(out_dir + os.sep +'res.pickle', mode='wb') as f:
-                pickle.dump(tmanual_output, f)
-            # ----------
+    if (os.path.exists(os.path.join(out_dir, DOCUMENT_NAME)) or
+            os.path.exists(os.path.join(out_dir, 'res.pickle'))):
+        tmanual_output = to_legacy(load_output_document(out_dir))
 
     else:
-        return "no res.pickle file in " + out_dir
+        return "no measurement file in " + out_dir
 
     if tunnel_id_get:
         df_tunnel = [["serial", "id", "name", "tunnel_length", "tunnel_sequence"]]

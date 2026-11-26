@@ -4,7 +4,6 @@ GUI to measure tunnel length
 
 
 import os
-import pickle
 import cv2
 import copy
 import numpy as np
@@ -15,6 +14,7 @@ from keyboard import press
 import pyautogui as pag
 
 from tmanual.image import tunnel_draw, outlined_text, object_drawing, image_format, ImgData
+from tmanual.storage import load_output_document, to_legacy, save_tracing_output
 v_col = [[37, 231, 253], [98, 201, 94], [140, 145, 33],  [139, 82, 59], [84, 1, 68]]  # viridis colors in BGR
 
 
@@ -31,7 +31,7 @@ def zoom_func(img_z, mouse_xy, img_shape, zoom):
     return img_zoom, zoom_xy, zoom*2
 
 
-def output_measurement(img_data, img, tmanual_output, out_dir, object_size, font_size, text_drawing):
+def output_measurement(img_data, img, tmanual_output, out_dir, object_size, font_size, text_drawing, annotation_status='complete'):
     img_data.analyze_done()
 
     # delete old data
@@ -52,30 +52,14 @@ def output_measurement(img_data, img, tmanual_output, out_dir, object_size, font
     img_data.image_output(img, out_dir, object_size, font_size, text_drawing)
 
     # write
-    with open(out_dir + os.sep + 'res.pickle', mode='wb') as f:
-        pickle.dump(tmanual_output, f)
+    save_tracing_output(tmanual_output, out_dir, status=annotation_status,
+                        identity=(img_data.id, img_data.serial))
     return tmanual_output
 
 
 def measurement(in_dir, in_files, out_dir, skip_analyzed, file_extension, object_size, font_size, text_drawing):
     # Data read
-    if os.path.exists(out_dir + "/res.pickle"):
-        print("existing analysis loaded")
-        with open(out_dir+ os.sep  + 'res.pickle', mode='rb') as f:
-            tmanual_output = pickle.load(f)
-
-        # --- todo this part will be removed future
-        # remove node object from old version tmanual res.pickle
-        if len(tmanual_output[2][0]) > 7:
-            for ii in range(len(tmanual_output[0])):
-                tmanual_output[2][ii].pop(5)
-            with open(out_dir + os.sep + 'res.pickle', mode='wb') as f:
-                pickle.dump(tmanual_output, f)
-        # ----------
-
-    else:
-        print("new analysis start")
-        tmanual_output = [[], [], []]  # store Ids, Serial, Results
+    tmanual_output = to_legacy(load_output_document(out_dir))
 
     if in_files == 0:
         name1 = glob.glob(in_dir + os.sep + '*.' + file_extension)
@@ -176,7 +160,9 @@ def measurement(in_dir, in_files, out_dir, skip_analyzed, file_extension, object
         if k == ord("n"):
             print("do not analyze. next")
             if img_data.analyze_flag == 0:
-                output_measurement(img_data, img_read.copy(), tmanual_output, out_dir, object_size, font_size, text_drawing)
+                img_data.tunnel = []
+                output_measurement(img_data, img_read.copy(), tmanual_output, out_dir, object_size, font_size, text_drawing,
+                                   annotation_status='skipped')
             ii = ii + 1
             continue
         if k == ord("r"):

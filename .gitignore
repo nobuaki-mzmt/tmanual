@@ -4,3 +4,5 @@ standalone/tmanual_standalone.build
 standalone/tmanual_standalone.dist
 standalone/tmanual_standalone.onefile-build
 *.pyc
+.venv-v2/
+__pycache__/
